@@ -5,3 +5,6 @@ In a Webots simulation that utilizes SUMO, users must configure a SUMO Interface
 The logic here is that changing the port number in between the spawning of each instance will ensure all instances operate on their own unique port. This is accomplished by adding a line to your PBS job script. The goal is to go into the simulation's world file (which is human-readable), and automatically identify the line that controls the port of the SUMO interface. There are likely countless ways to accomplish this, but see below for a solution we devised using the _awk_ command: 
 
 `awk '$0 ~ /port/ { $1 = "  " $1; $2++ } 1' ~/PATH_TO_WORLD_FILE/WORLD_FILE.wbt > tmp$$ && mv tmp$$ ~/PATH_TO_WORLD_FILE/WORLD_FILE.wbt`
+
+## 2. Creating n copies of the simulation directory, each with a hardcoded unique port number. 
+This option requires no supplemental code, but it much more manually intensive. Its best understood through an example: if I wanted to run my Webots-SUMO simulation 8 times, I would create 8 copies of the simulation folder, and append an index flag (i.e. SIMULATION_FOLDER_0, SIMULATION_FOLDER_1, SIMULATION_FOLDER_2, ...) to each copy. Then, when I go to run my PBS job script, I would use the $PBS_ARRAY_INDEX file to loop through all the copies of the simulation. 
