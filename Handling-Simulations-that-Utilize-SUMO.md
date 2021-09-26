@@ -1,1 +1,7 @@
-Handling Simulations that Utilize SUMO
+# Webots SUMO Interface Node - Steps to Enable Parallelization
+In a Webots simulation that utilizes SUMO, users must configure a SUMO Interface node to hook into the simulation. This interface is extremely intuitive and easy to configure. However, whenever we run such a simulation in parallel, problems arise from the interface attempting to start several instances of the simulation on the same networking port. After extensive testing, we found there are two ways to successfully configure a Webots-SUMO simulation for parallelization, as follows: 
+
+## 1. Changing the port number in the simulation's world (.wbt) file in an accompanying portable batch script job (.pbs) file.
+The logic here is that changing the port number in between the spawning of each instance will ensure all instances operate on their own unique port. This is accomplished by adding a line to your PBS job script. The goal is to go into the simulation's world file (which is human-readable), and automatically identify the line that controls the port of the SUMO interface. There are likely countless ways to accomplish this, but see below for a solution we devised using the _awk_ command: 
+
+`awk '$0 ~ /port/ { $1 = "  " $1; $2++ } 1' ~/PATH_TO_WORLD_FILE/WORLD_FILE.wbt > tmp$$ && mv tmp$$ ~/PATH_TO_WORLD_FILE/WORLD_FILE.wbt`
